@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: storage
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: storage}
+  template:
+    metadata:
+      labels: {app: storage}
+    spec:
+      containers:
+        - name: storage
+          image: storage:lab7
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8001
+          envFrom:
+            - configMapRef: {name: smart-home-config}
+            - secretRef: {name: smart-home-secret}
+          readinessProbe:
+            httpGet: {path: /health, port: 8001}
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health, port: 8001}
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            limits: {cpu: "500m", memory: "256Mi"}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: storage
+spec:
+  selector: {app: storage}
+  ports:
+    - port: 8001
+      targetPort: 8001
+  type: ClusterIP

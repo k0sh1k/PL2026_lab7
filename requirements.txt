@@ -1,0 +1,2 @@
+-r storage/requirements.txt
+-r api-gateway/requirements.txt
